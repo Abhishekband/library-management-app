@@ -16,10 +16,10 @@ pipeline {
         stage('Install Dependencies') {
             steps {
                 sh '''
+                    rm -rf venv
                     python3 -m venv venv
-                    . venv/bin/activate
-                    pip install --upgrade pip
-                    pip install -r requirements.txt pytest flake8
+                    ./venv/bin/pip install --upgrade pip
+                    ./venv/bin/pip install -r requirements.txt pytest flake8
                 '''
             }
         }
@@ -27,8 +27,7 @@ pipeline {
         stage('Code Linting') {
             steps {
                 sh '''
-                    . venv/bin/activate
-                    flake8 . --exclude=venv,__pycache__ --count --select=E9,F63,F7,F82 --show-source --statistics
+                    ./venv/bin/flake8 . --exclude=venv,__pycache__ --count --select=E9,F63,F7,F82 --show-source --statistics
                 '''
             }
         }
@@ -36,9 +35,8 @@ pipeline {
         stage('Run Tests') {
             steps {
                 sh '''
-                    . venv/bin/activate
                     mkdir -p reports
-                    pytest -v --junitxml=reports/test-results.xml tests/
+                    ./venv/bin/pytest -v --junitxml=reports/test-results.xml tests/
                 '''
             }
         }
